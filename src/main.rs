@@ -19,12 +19,12 @@ mod decoder;
 mod delivery;
 mod readahead;
 mod desktop_lyrics;
-#[cfg_attr(not(windows), path = "floating_window_linux.rs")]
+#[cfg_attr(target_os = "linux", path = "floating_window_linux.rs")]
 mod floating_window;
 mod fluid;
 mod eq;
 use nabytune::i18n;
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 mod instance;
 mod integrations;
 mod listen_along;
@@ -36,9 +36,9 @@ mod lyrics;
 mod lyrics_sources;
 mod main_window;
 mod media;
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 mod blur;
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 mod mica;
 mod mini;
 mod discord;
@@ -74,7 +74,7 @@ mod snapshot;
 mod stats;
 mod stats_page;
 mod track_menu;
-#[cfg_attr(not(windows), path = "tray_linux.rs")]
+#[cfg_attr(target_os = "linux", path = "tray_linux.rs")]
 mod tray;
 mod updater;
 mod updates;
@@ -1600,7 +1600,7 @@ impl Render for NabyTune {
         if self.material == Material::Solid || self.high_contrast {
             backdrop = backdrop.bg(rgb(SOLID));
         }
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
         if !self.high_contrast {
             backdrop = match self.material {
                 // Until the wallpaper is read (or where there is none), its plain ground.
@@ -1900,7 +1900,7 @@ fn show_fatal(what: &str) {
 
 fn main() {
     // Before anything else runs: changing the environment is only safe with one thread.
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     {
         set_folders();
         if instance::already_running() {

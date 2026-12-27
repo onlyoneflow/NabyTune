@@ -266,6 +266,7 @@ impl Material {
         use gpui::WindowBackgroundAppearance::{Blurred, Opaque};
         window.set_background_appearance(if self == Material::Acrylic { Blurred } else { Opaque });
         // GPUI asks KWin for the blur; niri and others take the newer protocol.
+        #[cfg(target_os = "linux")]
         crate::blur::set(window, self == Material::Acrylic);
     }
 

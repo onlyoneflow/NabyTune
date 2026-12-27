@@ -116,6 +116,7 @@ pub(crate) fn quit(cx: &mut gpui::App) {
     }
     // Deferred: this may be called from inside one of the windows.
     cx.defer(|cx| {
+        #[cfg(target_os = "linux")]
         crate::blur::end();
         for window in cx.windows() {
             let _ = window.update(cx, |_, window, _| window.remove_window());

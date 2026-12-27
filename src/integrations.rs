@@ -34,14 +34,14 @@ impl NabyTune {
 
     /// Every tick (a few times a second).
     pub(crate) fn tick_integrations(&mut self, cx: &mut Context<Self>) {
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
         if crate::window_frame::asked_to_end() {
             self.save_session();
             self.finish();
             crate::window_frame::quit(cx);
             return;
         }
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
         for token in crate::instance::asked() {
             crate::main_window::show(token, cx);
         }
@@ -49,8 +49,10 @@ impl NabyTune {
             match event {
                 #[cfg(windows)]
                 tray::TrayEvent::Show => show_window(self.hwnd),
-                #[cfg(not(windows))]
+                #[cfg(target_os = "linux")]
                 tray::TrayEvent::Show(token) => crate::main_window::show(token, cx),
+                #[cfg(target_os = "macos")]
+                tray::TrayEvent::Show => crate::main_window::show(None, cx),
                 tray::TrayEvent::PlayPause => self.toggle(cx),
                 tray::TrayEvent::Next => self.skip(1, cx),
                 tray::TrayEvent::Previous => self.skip(-1, cx),
@@ -170,6 +172,7 @@ impl NabyTune {
             cx.spawn(async move |this, cx| loop {
                 let wanted = this.read_with(cx, |app, _| matches!(app.material, crate::Material::Mica | crate::Material::MicaAlt));
                 let Ok(wanted) = wanted else { break };
+                #[cfg(target_os = "linux")]
                 if wanted && cx.background_executor().spawn(async { crate::mica::refresh() }).await {
                     let _ = this.update(cx, |_, cx| cx.notify());
                 }

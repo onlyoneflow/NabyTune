@@ -40,11 +40,11 @@ impl SignInIssue {
     pub fn message(&self) -> &'static str {
         match self {
             Self::Timeout => "Sign-in timed out. Please try again.",
-            #[cfg(not(windows))]
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
             Self::WebView => "Couldn't open the sign-in window. Check that WebKitGTK (webkit2gtk-4.1) is installed, then try again.",
             #[cfg(windows)]
             Self::WebView => "Couldn't open the sign-in window. Check that Microsoft Edge WebView2 is installed, then try again.",
-            #[cfg(not(windows))]
+            #[cfg(any(target_os = "macos", target_os = "linux"))]
             Self::Proxy => "Sign-in requires a proxy without authentication.",
             #[cfg(windows)]
             Self::Proxy => "Check your proxy settings. WebView2 sign-in requires a SOCKS5 proxy without authentication.",

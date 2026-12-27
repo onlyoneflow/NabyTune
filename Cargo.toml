@@ -38,6 +38,8 @@ raw-window-handle = "0.6"
 wry = "0.57"
 tao = "0.37"
 sha1_smol = "1"
+sha2 = "0.11"
+libc = "0.2"
 # Lyrics in Latin letters, worked out here: Japanese through a morphological dictionary
 # (IPADIC, built in) for kanji readings, then kana to romaji; Chinese to pinyin.
 lindera = { version = "6.2", features = ["embed-ipadic"] }
@@ -61,19 +63,22 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphic
 # Linux: GPUI's Wayland and X11 backends.
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { package = "gpui_ce_platform", version = "=0.1.0", features = ["wayland", "x11"] }
-libc = "0.2"
 # The tray icon (tray_linux.rs). zruntime, as GPUI's own D-Bus code runs without tokio.
 ksni = { version = "0.4", default-features = false, features = ["blocking", "zruntime"] }
 # The key of saved sign-ins, in the system keyring (secrets_linux.rs): GPUI's own versions.
 oo7 = { version = "0.6", default-features = false, features = ["async-std", "native_crypto"] }
 zbus = { version = "5", default-features = false, features = ["async-io"] }
-ring = "0.17"
 # Acrylic through ext-background-effect (blur.rs), on GPUI's own connection.
 wayland-client = { version = "0.31", features = ["system"] }
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
 # The updater's checks; Windows brings its own.
-sha2 = "0.11"
+
+# macOS Keychain-backed account and proxy encryption.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc = "0.2"
+ring = "0.17"
+security-framework = "3.7"
 
 [profile.release]
 codegen-units = 1

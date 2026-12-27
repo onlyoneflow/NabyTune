@@ -786,7 +786,35 @@ mod tests {
 #[cfg(windows)]
 pub use imp::{Tray, TrayEvent};
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+#[allow(dead_code)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrayEvent {
+    Show(Option<String>),
+    PlayPause,
+    Next,
+    Previous,
+    Quit,
+}
+
+/// The tray icon is only implemented on Windows.
+#[cfg(target_os = "linux")]
+pub struct Tray;
+
+#[cfg(target_os = "linux")]
+impl Tray {
+    pub fn new(_icon_ico: &'static [u8]) -> Option<Tray> {
+        None
+    }
+    pub fn events(&self) -> Vec<TrayEvent> {
+        Vec::new()
+    }
+    pub fn set_tooltip(&self, _text: &str) {}
+    pub fn set_playing(&self, _playing: bool) {}
+    pub fn available(&self) -> bool { false }
+}
+
+#[cfg(target_os = "macos")]
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayEvent {
@@ -797,11 +825,10 @@ pub enum TrayEvent {
     Quit,
 }
 
-/// The tray icon is only implemented on Windows.
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 pub struct Tray;
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
 impl Tray {
     pub fn new(_icon_ico: &'static [u8]) -> Option<Tray> {
         None
@@ -811,4 +838,5 @@ impl Tray {
     }
     pub fn set_tooltip(&self, _text: &str) {}
     pub fn set_playing(&self, _playing: bool) {}
+    pub fn available(&self) -> bool { false }
 }

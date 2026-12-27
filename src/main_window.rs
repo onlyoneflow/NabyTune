@@ -49,6 +49,7 @@ pub(crate) fn hidden() -> bool {
 /// The window is about to close, and NabyTune is not.
 #[cfg(not(windows))]
 pub(crate) fn hiding(window: &gpui::Window) {
+    #[cfg(target_os = "linux")]
     crate::blur::end();
     HIDDEN.set(true);
     MAIN.with_borrow_mut(|m| {
@@ -79,7 +80,11 @@ pub(crate) fn show(token: Option<String>, cx: &mut App) {
         let Some((app, window)) = MAIN.with_borrow(|m| m.as_ref().map(|m| (m.app.clone(), m.window))) else { return };
         if !HIDDEN.get() {
             let _ = window.update(cx, |_, window, _| {
-                if !token.is_some_and(|token| crate::blur::activate(window, token)) {
+                #[cfg(target_os = "linux")]
+                let activated = token.is_some_and(|token| crate::blur::activate(window, token));
+                #[cfg(not(target_os = "linux"))]
+                let activated = false;
+                if !activated {
                     window.activate_window();
                 }
             });

@@ -62,10 +62,10 @@ fn main() {
         webview
     };
     let webview = webview.with_url(SIGN_IN);
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     let webview = webview.build(&window);
     // Wayland has no child windows: the page goes into the window's own GTK box.
-    #[cfg(not(windows))]
+    #[cfg(target_os = "linux")]
     let webview = {
         use tao::platform::unix::WindowExtUnix;
         use wry::WebViewBuilderExtUnix;
@@ -98,7 +98,7 @@ fn main() {
                     return;
                 }
                 let sender = tx.clone();
-                let _ = webview.evaluate_script_with_callback(&script, move |raw| {
+                let _ = webview.evaluate_script_with_callback(&script, move |raw: String| {
                     if let Ok(value @ serde_json::Value::Object(_)) = serde_json::from_str(&raw) {
                         let _ = sender.send(value);
                     }
